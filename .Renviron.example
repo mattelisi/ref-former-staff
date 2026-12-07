@@ -4,6 +4,9 @@
 # NCBI_API_KEY=
 # SEMANTIC_SCHOLAR_API_KEY=
 # INSTITUTION_NAME="Example University"
+# Optional AI screening. Set AI_CHAT and configure your chosen provider.
+# AI_CHAT=openai/gpt-4.1-mini
 # OPENAI_API_KEY=
-# OPENAI_MODEL=gpt-4.1-mini
+# For Anthropic, set AI_CHAT=anthropic and uncomment ANTHROPIC_API_KEY.
+# ANTHROPIC_API_KEY=
 # AI_REVIEW_LIMIT=5

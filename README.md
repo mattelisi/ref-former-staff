@@ -1,6 +1,6 @@
 # REF publication search for former staff
 
-This R workflow searches public scholarly metadata for former staff publications. It checks each researcher's eligibility window, merges duplicate records and flags uncertain dates and author matches for review. It queries OpenAlex, PubMed, Crossref, ORCID and Semantic Scholar through their official APIs. An optional OpenAI screening step produces a shorter list with APA-style references.
+This R workflow searches public scholarly metadata for former staff publications. It checks each researcher's eligibility window, merges duplicate records and flags uncertain dates and author matches for review. It queries OpenAlex, PubMed, Crossref, ORCID and Semantic Scholar through their official APIs. An optional AI screening step uses your choice of compatible `ellmer` provider and model to produce a shorter list with APA-style references.
 
 ## Set up
 
@@ -28,8 +28,8 @@ The AI stage uses the structured-output interface in `ellmer` 0.3.0 or later. Th
 | `NCBI_API_KEY` | Optional for PubMed. Raises the request limit. [NCBI E-utilities](https://www.ncbi.nlm.nih.gov/books/NBK25497/) |
 | `SEMANTIC_SCHOLAR_API_KEY` | Optional. Public requests can be rate-limited and coverage can be partial. [Semantic Scholar API](https://www.semanticscholar.org/product/api) |
 | `INSTITUTION_NAME` | Optional literal institution name to look for in affiliation metadata. Keep it specific, such as your university's full name. Affiliations may refer to coauthors. |
-| `OPENAI_API_KEY` | Required only for optional AI screening. OpenAI API usage can incur charges. [ellmer OpenAI setup](https://ellmer.tidyverse.org/reference/chat_openai.html) |
-| `OPENAI_MODEL` | Optional. Defaults to `gpt-4.1-mini`. Use a model available to your account that supports structured outputs. |
+| `AI_CHAT` | Optional AI provider and model, in `provider/model` format. Defaults to `openai/gpt-4.1-mini`. |
+| Provider credentials | Configure the credentials for your chosen provider. `OPENAI_API_KEY` applies only to OpenAI. Hosted providers may charge for API usage. |
 
 The ORCID module attempts public requests without credentials. ORCID documents a token requirement for registry search, so access or coverage can vary. Inspect the query log when the source yields no works. [ORCID search API](https://info.orcid.org/documentation/api-tutorials/api-tutorial-searching-the-orcid-registry/)
 
@@ -69,13 +69,15 @@ Start with a small researcher list. Searches are capped by default. `MAX_AUTHOR_
 
 ## Optional AI screening
 
-After the search, set `OPENAI_API_KEY` and optionally `AI_REVIEW_LIMIT=5` in `.Renviron`, then run:
+AI screening uses `ellmer::chat()` and `chat_structured()`. Choose a provider supported by the generic `ellmer::chat()` interface and a model that can return structured output through that provider. For example, set `AI_CHAT=openai/gpt-4.1-mini` and `OPENAI_API_KEY` for OpenAI, or set `AI_CHAT=anthropic` and `ANTHROPIC_API_KEY` to use Anthropic's default model in your installed version of `ellmer`. To select a specific model, append `/MODEL_ID` to the provider name. Providers that require a specialised constructor can be configured by replacing the chat constructor in `R/08_ai_ref_filter_ellmer.R`. [ellmer provider documentation](https://ellmer.tidyverse.org/) and [structured output guide](https://ellmer.tidyverse.org/articles/structured-data.html)
+
+Existing `OPENAI_MODEL` settings still apply when `AI_CHAT` is unset. After running the search, configure your provider in `.Renviron` and optionally set `AI_REVIEW_LIMIT=5` for a trial run.
 
 ```sh
 Rscript run_ai_filter.R
 ```
 
-The script sends selected bibliographic metadata, including names and available abstract excerpts, to OpenAI. Use it where your institution permits that transfer. The screening prompt checks likely authorship, English language, publication type, journal standing and signs of retraction. It screens out ordinary reviews and allows systematic reviews and meta-analyses as a local screening convention. Check the criteria against your institution's REF guidance.
+The script sends selected bibliographic metadata, including names and available abstract excerpts, to the configured model. For hosted models, use a provider your institution permits for that transfer. The screening prompt checks likely authorship, English language, publication type, journal standing and signs of retraction. It screens out ordinary reviews and allows systematic reviews and meta-analyses as a local screening convention. Check the criteria against your institution's REF guidance.
 
 The script saves decisions in `outputs/ref_ai_filter_decisions.csv` and writes `outputs/ref_ai_filtered_simple.csv` with `author`, `full_reference_apa` and `date_of_publication`. Remove the test limit to process the remaining candidates. Successful decisions are reused by researcher and publication key. An API or response error pauses the run after checkpointing and is retried on the next invocation. Archive the AI outputs and start a fresh screening run when changing the input metadata, model or criteria.
 

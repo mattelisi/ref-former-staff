@@ -14,7 +14,10 @@ AI_SIMPLE_OUTPUT <- Sys.getenv(
   "AI_SIMPLE_OUTPUT",
   file.path(OUTPUT_DIR, "ref_ai_filtered_simple.csv")
 )
-AI_MODEL <- Sys.getenv("OPENAI_MODEL", "gpt-4.1-mini")
+AI_CHAT <- trimws(Sys.getenv("AI_CHAT"))
+if (!nzchar(AI_CHAT)) {
+  AI_CHAT <- paste0("openai/", Sys.getenv("OPENAI_MODEL", "gpt-4.1-mini"))
+}
 AI_SLEEP_SECONDS <- suppressWarnings(as.numeric(Sys.getenv("AI_SLEEP_SECONDS", "0.2")))
 AI_REVIEW_LIMIT <- suppressWarnings(as.integer(Sys.getenv("AI_REVIEW_LIMIT", NA_character_)))
 AI_REVIEW_RESUME <- tolower(Sys.getenv("AI_REVIEW_RESUME", "true")) %in% c("true", "1", "yes", "y")
@@ -168,7 +171,7 @@ review_one_record <- function(chat, row) {
     apa_reference = null_coalesce(result$apa_reference),
     date_of_publication = null_coalesce(result$date_of_publication),
     confidence = null_coalesce(result$confidence),
-    model = AI_MODEL,
+    model = chat$get_model(),
     reviewed_at = now_utc(),
     error_message = NA_character_
   )
@@ -192,7 +195,7 @@ review_one_record_safely <- function(chat, row) {
         apa_reference = NA_character_,
         date_of_publication = null_coalesce(row$publication_date_best[[1]], as.character(row$publication_year[[1]])),
         confidence = "low",
-        model = AI_MODEL,
+        model = chat$get_model(),
         reviewed_at = now_utc(),
         error_message = redact_api_values(conditionMessage(e))
       )
@@ -260,8 +263,8 @@ run_ai_ref_filter <- function(input_path = AI_REVIEW_INPUT) {
     if (AI_REVIEW_LIMIT < 1L) stop("AI_REVIEW_LIMIT must be positive.", call. = FALSE)
     pending <- utils::head(pending, AI_REVIEW_LIMIT)
   }
-  if (nrow(pending) && !nzchar(Sys.getenv("OPENAI_API_KEY"))) {
-    stop("Set OPENAI_API_KEY in your local .Renviron before running AI screening.", call. = FALSE)
+  if (nrow(pending) > 0) {
+    chat <- ellmer::chat(AI_CHAT, system_prompt = ai_system_prompt, echo = "none")
   }
   if (!AI_REVIEW_RESUME || !file.exists(AI_DECISIONS_OUTPUT)) {
     readr::write_csv(empty_ai_decisions(), AI_DECISIONS_OUTPUT)
@@ -269,16 +272,10 @@ run_ai_ref_filter <- function(input_path = AI_REVIEW_INPUT) {
 
   cli::cli_inform("AI REF filter input records: {nrow(records)}")
   cli::cli_inform("Records queued for this run: {nrow(pending)}")
-  cli::cli_inform("Model: {AI_MODEL}")
+  cli::cli_inform("AI provider and model: {AI_CHAT}")
 
   failure <- FALSE
   if (nrow(pending) > 0) {
-    chat <- ellmer::chat_openai(
-      system_prompt = ai_system_prompt,
-      model = AI_MODEL,
-      params = ellmer::params(temperature = 0),
-      echo = "none"
-    )
     for (i in seq_len(nrow(pending))) {
       row <- pending[i, ]
       cli::cli_inform("[{i}/{nrow(pending)}] Reviewing {row$researcher_name}: {substr(row$title, 1, 80)}")

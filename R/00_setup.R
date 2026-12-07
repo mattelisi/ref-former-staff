@@ -405,7 +405,8 @@ safe_api_get <- function(url, researcher_name, source_database, query_type,
 
 redact_api_values <- function(message) {
   values <- Sys.getenv(c("OPENALEX_API_KEY", "NCBI_API_KEY", "SEMANTIC_SCHOLAR_API_KEY",
-                         "OPENAI_API_KEY", "CONTACT_EMAIL"))
+                         "OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GOOGLE_API_KEY",
+                         "GEMINI_API_KEY", "CONTACT_EMAIL"))
   for (value in unique(values[nzchar(values)])) {
     message <- gsub(value, "REDACTED", message, fixed = TRUE)
     message <- gsub(utils::URLencode(value, reserved = TRUE), "REDACTED", message, fixed = TRUE)
