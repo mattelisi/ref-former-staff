@@ -1,0 +1,9 @@
+# Copy to .Renviron and set the values you use.
+# CONTACT_EMAIL=your.work.email@example.org
+# OPENALEX_API_KEY=
+# NCBI_API_KEY=
+# SEMANTIC_SCHOLAR_API_KEY=
+# INSTITUTION_NAME="Example University"
+# OPENAI_API_KEY=
+# OPENAI_MODEL=gpt-4.1-mini
+# AI_REVIEW_LIMIT=5
