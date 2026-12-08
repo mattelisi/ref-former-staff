@@ -1,4 +1,10 @@
 # Copy to .Renviron and set the values you use.
+
+# Optional search limits. Uncomment a line to override its built-in default.
+# MAX_AUTHOR_PROFILES=3
+# MAX_API_PAGES=1
+# MAX_RECORDS_PER_QUERY=50
+
 # CONTACT_EMAIL=your.work.email@example.org
 # OPENALEX_API_KEY=
 # NCBI_API_KEY=

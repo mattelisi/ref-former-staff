@@ -57,7 +57,14 @@ Use `YYYY-MM-DD` for every date. Both eligibility bounds are inclusive. The scri
 Rscript run_all.R
 ```
 
-Start with a small researcher list. Searches are capped by default. `MAX_AUTHOR_PROFILES=3` limits profile lookups, `MAX_API_PAGES=1` controls cursor pagination for Crossref and OpenAlex, and `MAX_RECORDS_PER_QUERY=50` sets result limits for PubMed, Crossref and Semantic Scholar queries. Increase limits in `.Renviron` where needed, keeping service limits and runtime in mind. Rerunning the search replaces the metadata outputs in `outputs/`.
+Start with a small researcher list. The script applies these built-in limits (if the corresponding settings are not defined):
+
+- `MAX_AUTHOR_PROFILES=3` caps author profile lookups.
+- `MAX_API_PAGES=1` caps pages per paginated OpenAlex or Crossref query.
+- `MAX_RECORDS_PER_QUERY=50` sets result limits for PubMed, Crossref and Semantic Scholar queries.
+
+To override a limit, uncomment its line in your local copy of `.Renviron.example` saved as `.Renviron`, change the value and restart R. You can leave all three lines commented to use the defaults. Rerunning the search replaces the metadata outputs in `outputs/`.
+
 
 | Output in `outputs/` | How to use it |
 | --- | --- |
