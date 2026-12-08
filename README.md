@@ -1,6 +1,6 @@
 # REF publication search for former staff
 
-This R workflow searches public scholarly metadata for former staff publications. It checks each researcher's eligibility window, merges duplicate records and flags uncertain dates and author matches for review. It queries OpenAlex, PubMed, Crossref, ORCID and Semantic Scholar through their official APIs. An optional AI screening step uses your choice of compatible `ellmer` provider and model to produce a shorter list with APA-style references.
+This R workflow searches public scholarly metadata for former staff publications. It checks each researcher's eligibility window, merges duplicate records and flags uncertain dates and author matches for review. It queries OpenAlex, PubMed, Crossref, ORCID and Semantic Scholar through their official APIs. An optional automatic screening step uses an AI model via the `ellmer` package to produce a shorter list with APA-style references.
 
 ## Set up
 
@@ -16,10 +16,10 @@ install.packages(c(
 install.packages("ellmer")
 ```
 
-The AI stage uses the structured-output interface in `ellmer` 0.3.0 or later. The workflow has no `hablar` dependency.
+The AI stage uses the structured-output interface in `ellmer` 0.3.0 or later. 
 
 3. Copy `data/researchers.example.csv` to `data/researchers.csv` and replace the fictional rows with your own data. If the input is missing, the search script creates a starter copy and prompts you to edit it.
-4. Copy `.Renviron.example` to `.Renviron` in the repository root. Uncomment and fill in the settings you use. Start a new R process after editing it. Keep `.Renviron`, your researcher CSV and generated outputs local. Git ignores these paths.
+4. Copy `.Renviron.example` to `.Renviron` in the repository root. Uncomment and fill in the settings you use. Start a new R process after editing it. Keep `.Renviron`, your researcher CSV and generated outputs local.
 
 | Setting | When to use it |
 | --- | --- |
@@ -46,8 +46,8 @@ Alex Example,2023-06-30,2021-01-01,2025-06-30
 | --- | --- |
 | `researcher_name` | Full name to search for and attach to the returned candidates. |
 | `employment_end_date` | Last day of employment, recorded for audit. |
-| `eligibility_start_date` | First eligible publication date. Use `2021-01-01` to reproduce the original workflow's window. |
-| `eligibility_end_date` | Last eligible publication date. The example uses two years after employment ended. Enter the date agreed for your review. |
+| `eligibility_start_date` | First eligible publication date. Use `2021-01-01` for REF 2029. |
+| `eligibility_end_date` | Last eligible publication date. The example uses two years after employment ended. |
 
 Use `YYYY-MM-DD` for every date. Both eligibility bounds are inclusive. The scripts use the supplied dates directly. A match can predate the end of employment.
 
@@ -77,13 +77,13 @@ Existing `OPENAI_MODEL` settings still apply when `AI_CHAT` is unset. After runn
 Rscript run_ai_filter.R
 ```
 
-The script sends selected bibliographic metadata, including names and available abstract excerpts, to the configured model. For hosted models, use a provider your institution permits for that transfer. The screening prompt checks likely authorship, English language, publication type, journal standing and signs of retraction. It screens out ordinary reviews and allows systematic reviews and meta-analyses as a local screening convention. Check the criteria against your institution's REF guidance.
+The script sends selected bibliographic metadata, including names and available abstract excerpts, to the configured model. The screening prompt checks likely authorship, English language, publication type, journal standing and signs of retraction. It screens out ordinary reviews and allows systematic reviews and meta-analyses.
 
 The script saves decisions in `outputs/ref_ai_filter_decisions.csv` and writes `outputs/ref_ai_filtered_simple.csv` with `author`, `full_reference_apa` and `date_of_publication`. Remove the test limit to process the remaining candidates. Successful decisions are reused by researcher and publication key. An API or response error pauses the run after checkpointing and is retried on the next invocation. Archive the AI outputs and start a fresh screening run when changing the input metadata, model or criteria.
 
 ## Review and limitations
 
-Use the confidence, manual-review flags, source records and original publication metadata to verify identity and eligibility. Common names, incomplete author profiles, stale metadata and disagreements between online, print and indexed dates can all affect results. Year-only dates have a placeholder day and need checking. Check APA references against the published bibliographic details, especially when volume, issue or page information was unavailable.
+Use the confidence, manual-review flags, source records and original publication metadata to help verify identity and eligibility. Common names, incomplete author profiles, stale metadata and disagreements between online, print and indexed dates can all affect results. Year-only dates have a placeholder day and need checking. Check APA references against the published bibliographic details, especially when volume, issue or page information was unavailable.
 
 The workflow produces candidates for human review. Public search coverage is incomplete and a source can return zero records or fail. Institutional publication systems and databases such as Pure, Scopus and Web of Science may have further records. 
 
